@@ -1,0 +1,1434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mystery Message</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=DotGothic16&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+        
+        body {
+            font-family: 'DotGothic16', monospace;
+            background-color: #1a1a2e;
+            color: #ffffff;
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            border: 8px solid #4a4a6d;
+            background-color: #0f3460;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.7);
+            position: relative;
+        }
+        
+        .pixel-border {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border: 4px solid #ff2e63;
+            pointer-events: none;
+            z-index: 10;
+            box-shadow: 0 0 0 4px #4a4a6d;
+        }
+        
+        .pixel-corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #ff2e63;
+            z-index: 11;
+        }
+        
+        .corner-tl { top: -2px; left: -2px; }
+        .corner-tr { top: -2px; right: -2px; }
+        .corner-bl { bottom: -2px; left: -2px; }
+        .corner-br { bottom: -2px; right: -2px; }
+        
+        header {
+            text-align: center;
+            padding: 25px 20px;
+            background-color: #16213e;
+            border-bottom: 4px solid #4a4a6d;
+            position: relative;
+        }
+        
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            color: #ff2e63;
+            font-size: 2.5rem;
+            text-shadow: 4px 4px 0 #4a4a6d;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #e6e6e6;
+            margin-bottom: 15px;
+        }
+        
+        .game-section {
+            padding: 50px 20px;
+            text-align: center;
+            border-bottom: 4px solid #4a4a6d;
+            background-color: #1a1a2e;
+        }
+        
+        .game-container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #0f3460;
+            border: 6px solid #4a4a6d;
+            position: relative;
+        }
+        
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+        }
+        
+        .game-info div {
+            padding: 10px 20px;
+            background-color: #16213e;
+            border: 3px solid #4a4a6d;
+        }
+        
+        .player-info {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 20px;
+        }
+        
+        .player {
+            text-align: center;
+        }
+        
+        .player-icon {
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+        
+        .player-x .player-icon {
+            color: #ff2e63;
+        }
+        
+        .player-o .player-icon {
+            color: #4a9cff;
+        }
+        
+        .tic-tac-toe-board {
+            width: 500px;
+            height: 500px;
+            margin: 0 auto 25px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 8px;
+            background-color: #4a4a6d;
+        }
+        
+        .cell {
+            background-color: #16213e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 4px solid #0f3460;
+        }
+        
+        .cell:hover {
+            background-color: #1a2a4a;
+            transform: scale(1.05);
+        }
+        
+        .cell.x {
+            color: #ff2e63;
+            text-shadow: 0 0 10px rgba(255, 46, 99, 0.7);
+        }
+        
+        .cell.o {
+            color: #4a9cff;
+            text-shadow: 0 0 10px rgba(74, 156, 255, 0.7);
+        }
+        
+        .winning-cell {
+            animation: pulseWin 1s infinite alternate;
+        }
+        
+        .instructions {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            line-height: 1.5;
+            color: #b8b8b8;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        /* Folder Popup */
+        .folder-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .folder-popup.active {
+            display: flex;
+            opacity: 1;
+        }
+        
+        .folder-popup-container {
+            text-align: center;
+            padding: 50px;
+            background-color: #1a1a2e;
+            border: 6px solid #4a4a6d;
+            max-width: 600px;
+            transform: scale(0);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .folder-popup.active .folder-popup-container {
+            transform: scale(1);
+        }
+        
+        .folder-instruction {
+            font-size: 1.5rem;
+            margin-bottom: 40px;
+            color: #ff2e63;
+        }
+        
+        .pixel-folder {
+            width: 250px;
+            height: 200px;
+            margin: 0 auto;
+            background-color: #4a4a6d;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 10px solid #0f3460;
+            box-shadow: 0 15px 0 rgba(0, 0, 0, 0.3);
+        }
+        
+        .pixel-folder:hover {
+            transform: translateY(-15px) scale(1.05);
+            box-shadow: 0 30px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        .pixel-folder:active {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 0 rgba(0, 0, 0, 0.2);
+        }
+        
+        .folder-tab {
+            position: absolute;
+            top: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 50px;
+            background-color: #ff2e63;
+            border: 4px solid #0f3460;
+        }
+        
+        .folder-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            color: #ffffff;
+            text-shadow: 2px 2px 0 #4a4a6d;
+        }
+        
+        .folder-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 6px solid #ff2e63;
+            box-shadow: 0 0 30px #ff2e63;
+            opacity: 0;
+            animation: pulse 2s infinite;
+            pointer-events: none;
+        }
+        
+        /* Gallery Page */
+        .gallery-page {
+            display: none;
+            text-align: center;
+            background-color: #16213e;
+            min-height: 100vh;
+        }
+        
+        .gallery-header {
+            text-align: center;
+            padding: 40px 20px;
+            background-color: #0f3460;
+            border-bottom: 4px solid #4a4a6d;
+        }
+        
+        .gallery-container {
+            padding: 40px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .gallery-title {
+            font-family: 'Press Start 2P', cursive;
+            color: #ff2e63;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+        
+        .gallery-subtitle {
+            font-size: 1.2rem;
+            color: #e6e6e6;
+            margin-bottom: 40px;
+        }
+        
+        .photo-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .photo-frame {
+            background-color: #1a1a2e;
+            border: 6px solid #4a4a6d;
+            padding: 15px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+        
+        .photo-frame:hover {
+            transform: translateY(-10px);
+            border-color: #ff2e63;
+            box-shadow: 0 10px 20px rgba(255, 46, 99, 0.3);
+        }
+        
+        .gallery-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border: 4px solid #4a4a6d;
+            margin-bottom: 15px;
+            transition: transform 0.3s ease;
+            background-color: #0f3460;
+            display: block;
+        }
+        
+        .photo-frame:hover .gallery-image {
+            transform: scale(1.05);
+        }
+        
+        .photo-caption {
+            font-size: 1.1rem;
+            color: #ff2e63;
+            padding: 10px;
+            font-weight: bold;
+        }
+        
+        .gallery-progress {
+            margin: 40px 0;
+            text-align: center;
+        }
+        
+        .progress-text {
+            font-size: 1.2rem;
+            color: #ff2e63;
+            margin-bottom: 20px;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background-color: #4a4a6d;
+            border: 4px solid #0f3460;
+            margin-bottom: 40px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #ff2e63;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+        
+        .letter-section {
+            display: none;
+            text-align: center;
+            background-color: #16213e;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .letter-container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 50px;
+            background-color: #1a1a2e;
+            border: 6px solid #4a4a6d;
+            text-align: left;
+            position: relative;
+            transform: scale(0);
+            opacity: 0;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .letter-container.revealed {
+            transform: scale(1);
+            opacity: 1;
+        }
+        
+        .letter-header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #4a4a6d;
+        }
+        
+        .letter-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #e6e6e6;
+            margin-bottom: 25px;
+            min-height: 400px;
+            position: relative;
+        }
+        
+        .cursor {
+            display: inline-block;
+            width: 3px;
+            height: 1.2rem;
+            background-color: #ff2e63;
+            margin-left: 2px;
+            animation: blink 0.8s infinite;
+            vertical-align: middle;
+        }
+        
+        .letter-signature {
+            text-align: right;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2rem;
+            color: #ff2e63;
+            margin-top: 30px;
+            padding-top: 15px;
+            border-top: 2px dashed #4a4a6d;
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.8s ease-out 0.3s;
+        }
+        
+        .letter-signature.visible {
+            opacity: 1;
+            transform: translateX(0);
+        }
+        
+        .paragraph {
+            margin-bottom: 15px;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: all 0.4s ease-out;
+        }
+        
+        .paragraph.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .btn {
+            font-family: 'Press Start 2P', cursive;
+            background-color: #ff2e63;
+            color: white;
+            border: none;
+            padding: 15px 50px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin: 10px;
+            border: 4px solid #4a4a6d;
+            transition: all 0.2s;
+        }
+        
+        .btn:hover {
+            background-color: #ff4777;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 0 #4a4a6d;
+        }
+        
+        .btn:active {
+            transform: translateY(1px);
+            box-shadow: 0 2px 0 #4a4a6d;
+        }
+        
+        .btn:disabled {
+            background-color: #4a4a6d;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .message-locked {
+            text-align: center;
+            padding: 50px;
+            font-size: 1.3rem;
+            color: #ff2e63;
+            background-color: #0f3460;
+            border: 4px solid #4a4a6d;
+            margin: 20px auto;
+            max-width: 600px;
+        }
+        
+        /* Confetti animation */
+        .confetti {
+            position: fixed;
+            width: 15px;
+            height: 15px;
+            background-color: #ff2e63;
+            top: -20px;
+            opacity: 0;
+            z-index: 100;
+        }
+        
+        /* Victory animation */
+        .victory-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 46, 99, 0.9);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+        
+        .victory-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .victory-message {
+            text-align: center;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 3rem;
+            color: white;
+            text-shadow: 4px 4px 0 #4a4a6d;
+            transform: scale(0);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        
+        .victory-overlay.active .victory-message {
+            transform: scale(1);
+        }
+        
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+        
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 0.5; }
+            50% { opacity: 1; }
+            100% { opacity: 0.5; }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        @keyframes folderOpen {
+            0% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            100% { transform: scale(0) rotate(10deg); opacity: 0; }
+        }
+        
+        @keyframes pulseWin {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Responsive adjustments */
+        @media (max-width: 1024px) {
+            .photo-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 20px;
+            }
+            
+            .gallery-image {
+                height: 220px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .game-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .tic-tac-toe-board {
+                width: 350px;
+                height: 350px;
+            }
+            
+            .letter-container {
+                padding: 30px;
+            }
+            
+            .victory-message {
+                font-size: 2rem;
+            }
+            
+            .pixel-folder {
+                width: 200px;
+                height: 160px;
+            }
+            
+            .photo-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 15px;
+            }
+            
+            .gallery-image {
+                height: 180px;
+            }
+            
+            .gallery-title {
+                font-size: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.4rem;
+            }
+            
+            .btn {
+                padding: 12px 30px;
+                font-size: 0.9rem;
+            }
+            
+            .tic-tac-toe-board {
+                width: 300px;
+                height: 300px;
+            }
+            
+            .cell {
+                font-size: 3rem;
+            }
+            
+            .victory-message {
+                font-size: 1.5rem;
+            }
+            
+            .pixel-folder {
+                width: 180px;
+                height: 140px;
+            }
+            
+            .folder-label {
+                font-size: 1.2rem;
+            }
+            
+            .photo-grid {
+                grid-template-columns: 1fr;
+                max-width: 350px;
+                margin: 0 auto 40px;
+            }
+            
+            .gallery-image {
+                height: 200px;
+            }
+            
+            .folder-popup-container {
+                padding: 30px 20px;
+                margin: 20px;
+            }
+            
+            .folder-instruction {
+                font-size: 1.2rem;
+            }
+        }
+        
+        @media (max-width: 360px) {
+            .tic-tac-toe-board {
+                width: 280px;
+                height: 280px;
+            }
+            
+            .photo-grid {
+                max-width: 300px;
+            }
+            
+            .gallery-image {
+                height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="mainContainer">
+        <div class="pixel-border"></div>
+        <div class="pixel-corner corner-tl"></div>
+        <div class="pixel-corner corner-tr"></div>
+        <div class="pixel-corner corner-bl"></div>
+        <div class="pixel-corner corner-br"></div>
+        
+        <!-- Victory overlay -->
+        <div class="victory-overlay" id="victoryOverlay">
+            <div class="victory-message">
+                <p>YOU WON!</p>
+                <p style="font-size: 1.5rem; margin-top: 20px;">A special folder has appeared...</p>
+            </div>
+        </div>
+        
+        <!-- Folder Popup -->
+        <div class="folder-popup" id="folderPopup">
+            <div class="folder-popup-container">
+                <p class="folder-instruction">Click the folder to see special memories</p>
+                <div class="pixel-folder" id="pixelFolder">
+                    <div class="folder-tab"></div>
+                    <div class="folder-label">MEMORIES</div>
+                    <div class="folder-glow"></div>
+                </div>
+                <p style="margin-top: 50px; color: #b8b8b8;">Contains precious moments before the message</p>
+            </div>
+        </div>
+        
+        <header>
+            <h1>Beat the game to unlock the secret message</h1>
+            <p class="subtitle">Galingan mo!:))</p>
+        </header>
+        
+        <section class="game-section">
+            <div class="game-container">
+                <div class="game-info">
+                    <div>Player: <span id="playerScore">0</span></div>
+                    <div>Ties: <span id="tieScore">0</span></div>
+                    <div>Shid: <span id="aiScore">0</span></div>
+                </div>
+                
+                <div class="player-info">
+                    <div class="player player-x">
+                        <div class="player-icon">X</div>
+                        <div>You</div>
+                    </div>
+                    <div class="player player-o">
+                        <div class="player-icon">O</div>
+                        <div>Shid</div>
+                    </div>
+                </div>
+                
+                <div class="tic-tac-toe-board" id="gameBoard">
+                    <!-- Tic Tac Toe cells will be generated here -->
+                </div>
+                
+                <div style="margin-bottom: 20px;">
+                    <button class="btn" id="startBtn">START GAME</button>
+                    <button class="btn" id="resetBtn">RESET BOARD</button>
+                </div>
+                
+                <div class="instructions">
+                    <p><i class="fas fa-gamepad"></i> INSTRUCTIONS: Beat Shid in Tic Tac Toe to unlock the secret message.</p>
+                    <p>Galingan mo aron may twrek ka sa akin:)))</p>
+                </div>
+            </div>
+        </section>
+        
+        <section class="message-locked" id="lockedMessage">
+            <p><i class="fas fa-lock"></i> MESSAGE LOCKED</p>
+            <p>Beat the Tic Tac Toe game above to reveal the secret letter</p>
+        </section>
+    </div>
+    
+    <!-- Gallery Page (hidden initially) -->
+    <div class="gallery-page" id="galleryPage">
+        <div class="gallery-header">
+            <h1 class="gallery-title">SPECIAL MEMORIES</h1>
+            <p class="gallery-subtitle">Moments worth remembering before the message...</p>
+        </div>
+        
+        <div class="gallery-container">
+            <div class="photo-grid" id="photoGrid">
+                <!-- Photos will be added here -->
+            </div>
+            
+            <div class="gallery-progress">
+                <div class="progress-text">Viewing memories... <span id="progressPercent">0%</span></div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <button class="btn" id="proceedBtn" style="display: none;">PROCEED TO MESSAGE</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Letter Page (hidden initially) -->
+    <div class="letter-section" id="letterSection">
+        <div class="letter-container" id="letterContainer">
+            <div class="letter-header">
+                <h2><i class="fas fa-envelope-open"></i> SECRET MESSAGE</h2>
+                <p>Unlocked with skill and determination</p>
+            </div>
+            
+            <div class="letter-content" id="letterContent">
+                <!-- Letter content will be inserted here by JavaScript with typewriter effect -->
+            </div>
+            
+            <div class="letter-signature" id="letterSignature">
+                <p>— Shid:)</p>
+            </div>
+            
+            <div style="text-align: center; margin-top: 50px;">
+                <button class="btn" id="replayBtn">PLAY AGAIN</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Tic Tac Toe game variables
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let currentPlayer = 'X'; // Player is X, AI is O
+        let gameActive = false;
+        let playerScore = 0;
+        let aiScore = 0;
+        let tieScore = 0;
+        
+        // DOM elements
+        const mainContainer = document.getElementById('mainContainer');
+        const gameBoard = document.getElementById('gameBoard');
+        const playerScoreElement = document.getElementById('playerScore');
+        const tieScoreElement = document.getElementById('tieScore');
+        const aiScoreElement = document.getElementById('aiScore');
+        const startBtn = document.getElementById('startBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const lockedMessage = document.getElementById('lockedMessage');
+        const folderPopup = document.getElementById('folderPopup');
+        const pixelFolder = document.getElementById('pixelFolder');
+        const galleryPage = document.getElementById('galleryPage');
+        const photoGrid = document.getElementById('photoGrid');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercent = document.getElementById('progressPercent');
+        const proceedBtn = document.getElementById('proceedBtn');
+        const letterSection = document.getElementById('letterSection');
+        const letterContainer = document.getElementById('letterContainer');
+        const letterContent = document.getElementById('letterContent');
+        const letterSignature = document.getElementById('letterSignature');
+        const replayBtn = document.getElementById('replayBtn');
+        const victoryOverlay = document.getElementById('victoryOverlay');
+        
+        // Winning combinations
+        const winConditions = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // rows
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // columns
+            [0, 4, 8], [2, 4, 6] // diagonals
+        ];
+        
+        // Gallery photos with real image placeholders (replace these URLs with your own images)
+        const galleryPhotos = [
+            { 
+                imageUrl: 'https://images.unsplash.com/photo-1511988617509-a57c8a288659?w=600&h=400&fit=crop&crop=entropy&q=80',
+                caption: 'Special Moments Together'
+            },
+            { 
+                imageUrl: 'https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?w=600&h=400&fit=crop&crop=entropy&q=80',
+                caption: 'Beautiful Memories'
+            },
+            { 
+                imageUrl: 'https://images.unsplash.com/photo-1518709268805-4e9042af2176?w-600&h=400&fit=crop&crop=entropy&q=80',
+                caption: 'Fun Times Shared'
+            },
+            { 
+                imageUrl: 'https://images.unsplash.com/photo-1518471152221-7c53c8e3c6d9?w=600&h=400&fit=crop&crop=entropy&q=80',
+                caption: 'Happy Moments'
+            },
+            { 
+                imageUrl: 'https://images.unsplash.com/photo-1518932945647-7a1c969f8be2?w=600&h=400&fit=crop&crop=entropy&q=80',
+                caption: 'Cherished Memories'
+            },
+            { 
+                imageUrl: 'https://images.unsplash.com/photo-1517760444937-f6397edcbbcd?w=600&h=400&fit=crop&crop=entropy&q=80',
+                caption: 'Precious Times'
+            },
+            { 
+                imageUrl: 'https://images.unsplash.com/photo-1517487881594-2787fef5ebf7?w=600&h=400&fit=crop&crop=entropy&q=80',
+                caption: 'Unforgettable Days'
+            },
+            { 
+                imageUrl: 'https://images.unsplash.com/photo-1517799094725-e345d9f7d7b5?w=600&h=400&fit=crop&crop=entropy&q=80',
+                caption: 'Heartwarming Times'
+            },
+            { 
+                imageUrl: 'https://images.unsplash.com/photo-1517707711963-adf90796a2b6?w=600&h=400&fit=crop&crop=entropy&q=80',
+                caption: 'Beautiful Connection'
+            }
+        ];
+        
+        // Confession letter content with timing
+        const confessionLetter = [
+            {text: "Dear Danmie,", delay: 200},
+            {text: "", delay: 150},
+            {text: "I want you to know, before anything else, that this message matters to me more than I can easily explain. I did not write it quickly. I did not write it lightly. Every word here is chosen with care, because what I am about to say comes from a place that is honest, serious, and real.", delay: 300},
+            {text: "", delay: 150},
+            {text: "I have been thinking about how to say this in the right way, and I realized there is no perfect way. There is only the honest way. So this is me choosing honesty, even if my voice shakes a little while doing so.", delay: 300},
+            {text: "", delay: 150},
+            {text: "I know myself well enough to say this clearly: I am not flawless. I have habits I am still fixing. I have weaknesses. I have moments where I doubt myself. Yet somehow, despite all of that, you still care for me. You still show warmth. You still stay. That is not something I take lightly. That kind of love and patience is rare, and it has changed me more than you probably know.", delay: 400},
+            {text: "", delay: 150},
+            {text: "I have never been so loved before. Not in this quiet, steady, genuine way. Being around you makes me feel safe instead of judged. It makes me feel seen instead of measured. You make me feel like I do not need to pretend or hide parts of myself to deserve care. That feeling is powerful. It stays with me long after the moment passes.", delay: 400},
+            {text: "", delay: 150},
+            {text: "I have also never seen a woman like you before. You are beautiful, not just in how you look, but in how you exist. You are kind in ways that feel natural, not forced. You are smart, thoughtful, and curious. Almost perfect, yet still human, and that makes you even more special. When you speak, I listen. When you laugh, it lingers. When you are quiet, it still feels full.", delay: 400},
+            {text: "", delay: 150},
+            {text: "You make ordinary moments better without trying. You turn simple things into memories. Being with you does not feel heavy or confusing. It feels clear. It feels calm. It feels right in a way that is hard to ignore.", delay: 300},
+            {text: "", delay: 150},
+            {text: "This is not me rushing. This is not me acting on impulse. This is me choosing courage over silence. What I am saying here matters because you matter. I care about you deeply, and I want to be intentional with that care.", delay: 300},
+            {text: "", delay: 150},
+            {text: "I do not promise perfection. I promise effort. I promise respect. I promise honesty. I promise to keep growing, not just for myself, but for what we could become, if you choose that path with me.", delay: 300},
+            {text: "", delay: 150},
+            {text: "So I want to ask you plainly, sincerely, and with my whole heart behind it.", delay: 200},
+            {text: "", delay: 200},
+            {text: "Danmie, would you allow me the chance to be more than this, to walk beside you as your partner, and to build something real with you?", delay: 300}
+        ];
+        
+        // Initialize the letter content
+        function populateLetterContent() {
+            letterContent.innerHTML = '';
+            
+            confessionLetter.forEach((item, index) => {
+                const p = document.createElement('p');
+                p.className = 'paragraph';
+                p.id = `paragraph-${index}`;
+                
+                if (item.text === "") {
+                    p.innerHTML = '<br>';
+                    p.classList.add('visible');
+                } else {
+                    p.textContent = '';
+                }
+                
+                letterContent.appendChild(p);
+            });
+        }
+        
+        // Create gallery photos with actual images
+        function createGallery() {
+            photoGrid.innerHTML = '';
+            
+            galleryPhotos.forEach((photo, index) => {
+                const photoFrame = document.createElement('div');
+                photoFrame.className = 'photo-frame';
+                photoFrame.style.animationDelay = `${index * 0.2}s`;
+                photoFrame.style.opacity = '0';
+                photoFrame.style.animation = 'fadeIn 0.5s forwards';
+                
+                const img = document.createElement('img');
+                img.className = 'gallery-image';
+                img.src = photo.imageUrl;
+                img.alt = photo.caption;
+                img.loading = 'lazy';
+                
+                // Add error handling for images
+                img.onerror = function() {
+                    this.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200" viewBox="0 0 300 200"><rect width="300" height="200" fill="%230f3460"/><text x="50%" y="50%" font-family="Arial" font-size="20" fill="%23ff2e63" text-anchor="middle" dy=".3em">Memory ' + (index + 1) + '</text></svg>';
+                    this.alt = "Placeholder for " + photo.caption;
+                };
+                
+                const photoCaption = document.createElement('div');
+                photoCaption.className = 'photo-caption';
+                photoCaption.textContent = photo.caption;
+                
+                photoFrame.appendChild(img);
+                photoFrame.appendChild(photoCaption);
+                photoGrid.appendChild(photoFrame);
+            });
+        }
+        
+        // Create Tic Tac Toe board
+        function createBoard() {
+            gameBoard.innerHTML = '';
+            
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.id = `cell-${i}`;
+                cell.dataset.index = i;
+                
+                cell.addEventListener('click', () => handleCellClick(i));
+                
+                gameBoard.appendChild(cell);
+            }
+        }
+        
+        // Update the board display
+        function updateBoard() {
+            for (let i = 0; i < 9; i++) {
+                const cell = document.getElementById(`cell-${i}`);
+                cell.textContent = board[i];
+                cell.className = 'cell';
+                
+                if (board[i] === 'X') {
+                    cell.classList.add('x');
+                } else if (board[i] === 'O') {
+                    cell.classList.add('o');
+                }
+            }
+        }
+        
+        // Handle cell click
+        function handleCellClick(index) {
+            if (!gameActive || board[index] !== '' || currentPlayer !== 'X') return;
+            
+            // Player's move
+            board[index] = 'X';
+            updateBoard();
+            
+            // Check if player won
+            if (checkWin('X')) {
+                endGame('player');
+                return;
+            }
+            
+            // Check for tie
+            if (checkTie()) {
+                endGame('tie');
+                return;
+            }
+            
+            // Switch to AI's turn
+            currentPlayer = 'O';
+            
+            // AI makes a move after a short delay
+            setTimeout(makeAIMove, 600);
+        }
+        
+        // AI makes a move (easy AI)
+        function makeAIMove() {
+            if (!gameActive || currentPlayer !== 'O') return;
+            
+            let availableMoves = [];
+            
+            // Get all available cells
+            for (let i = 0; i < 9; i++) {
+                if (board[i] === '') {
+                    availableMoves.push(i);
+                }
+            }
+            
+            if (availableMoves.length === 0) return;
+            
+            let moveIndex;
+            
+            // Easy AI logic (prioritizes center, then random)
+            // 1. Check if AI can win
+            moveIndex = findWinningMove('O');
+            
+            // 2. If not, check if player can win and block them (but sometimes miss on purpose)
+            if (moveIndex === -1 && Math.random() > 0.2) { // 80% chance to block
+                moveIndex = findWinningMove('X');
+            }
+            
+            // 3. If center is available, take it sometimes
+            if (moveIndex === -1 && board[4] === '' && Math.random() > 0.3) { // 70% chance to take center
+                moveIndex = 4;
+            }
+            
+            // 4. Otherwise, pick a random move
+            if (moveIndex === -1) {
+                moveIndex = availableMoves[Math.floor(Math.random() * availableMoves.length)];
+            }
+            
+            // Make the AI move
+            board[moveIndex] = 'O';
+            updateBoard();
+            
+            // Check if AI won
+            if (checkWin('O')) {
+                endGame('ai');
+                return;
+            }
+            
+            // Check for tie
+            if (checkTie()) {
+                endGame('tie');
+                return;
+            }
+            
+            // Switch back to player's turn
+            currentPlayer = 'X';
+        }
+        
+        // Find a winning move for a player
+        function findWinningMove(player) {
+            for (let condition of winConditions) {
+                const [a, b, c] = condition;
+                
+                // Check if two cells are filled by the player and one is empty
+                if (board[a] === player && board[b] === player && board[c] === '') {
+                    return c;
+                }
+                if (board[a] === player && board[c] === player && board[b] === '') {
+                    return b;
+                }
+                if (board[b] === player && board[c] === player && board[a] === '') {
+                    return a;
+                }
+            }
+            
+            return -1;
+        }
+        
+        // Check if a player has won
+        function checkWin(player) {
+            for (let condition of winConditions) {
+                const [a, b, c] = condition;
+                if (board[a] === player && board[b] === player && board[c] === player) {
+                    // Highlight winning cells
+                    document.getElementById(`cell-${a}`).classList.add('winning-cell');
+                    document.getElementById(`cell-${b}`).classList.add('winning-cell');
+                    document.getElementById(`cell-${c}`).classList.add('winning-cell');
+                    return true;
+                }
+            }
+            return false;
+        }
+        
+        // Check for tie
+        function checkTie() {
+            return board.every(cell => cell !== '');
+        }
+        
+        // Start the game
+        function startGame() {
+            if (gameActive) return;
+            
+            gameActive = true;
+            currentPlayer = 'X';
+            board = ['', '', '', '', '', '', '', '', ''];
+            
+            updateBoard();
+            startBtn.disabled = true;
+            resetBtn.disabled = false;
+        }
+        
+        // Reset the board
+        function resetBoard() {
+            gameActive = true;
+            currentPlayer = 'X';
+            board = ['', '', '', '', '', '', '', '', ''];
+            
+            updateBoard();
+            
+            // Remove winning cell highlights
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.classList.remove('winning-cell');
+            });
+        }
+        
+        // End the game
+        function endGame(winner) {
+            gameActive = false;
+            startBtn.disabled = false;
+            
+            if (winner === 'player') {
+                playerScore++;
+                playerScoreElement.textContent = playerScore;
+                // Add delay before showing victory
+                setTimeout(winGame, 800);
+            } else if (winner === 'ai') {
+                aiScore++;
+                aiScoreElement.textContent = aiScore;
+                setTimeout(resetBoard, 2000);
+            } else if (winner === 'tie') {
+                tieScore++;
+                tieScoreElement.textContent = tieScore;
+                setTimeout(resetBoard, 2000);
+            }
+        }
+        
+        // Win the game
+        function winGame() {
+            createConfetti();
+            
+            // Show victory overlay
+            victoryOverlay.classList.add('active');
+            
+            // Hide victory overlay and show folder popup after delay
+            setTimeout(() => {
+                victoryOverlay.classList.remove('active');
+                
+                // Show folder popup
+                setTimeout(() => {
+                    folderPopup.classList.add('active');
+                }, 500);
+            }, 2500);
+        }
+        
+        // Handle folder click to go to gallery
+        function openFolder() {
+            // Animate folder opening
+            pixelFolder.style.animation = 'folderOpen 0.8s forwards';
+            
+            // Hide folder popup and show gallery after animation
+            setTimeout(() => {
+                folderPopup.classList.remove('active');
+                
+                // Hide main container and show gallery page
+                mainContainer.style.display = 'none';
+                galleryPage.style.display = 'block';
+                
+                // Start gallery animation
+                startGalleryAnimation();
+            }, 800);
+        }
+        
+        // Start gallery animation with progress
+        function startGalleryAnimation() {
+            createGallery();
+            
+            let progress = 0;
+            const totalTime = 8000; // 8 seconds total
+            const intervalTime = 100; // Update every 100ms
+            const steps = totalTime / intervalTime;
+            const increment = 100 / steps;
+            
+            const progressInterval = setInterval(() => {
+                progress += increment;
+                progressFill.style.width = `${progress}%`;
+                progressPercent.textContent = `${Math.min(100, Math.round(progress))}%`;
+                
+                if (progress >= 100) {
+                    clearInterval(progressInterval);
+                    // Show proceed button
+                    proceedBtn.style.display = 'inline-block';
+                    proceedBtn.style.animation = 'fadeIn 0.5s forwards';
+                }
+            }, intervalTime);
+        }
+        
+        // Proceed from gallery to letter
+        function proceedToLetter() {
+            // Hide gallery and show letter section
+            galleryPage.style.display = 'none';
+            letterSection.style.display = 'block';
+            
+            // Animate letter container pop-out
+            setTimeout(() => {
+                letterContainer.classList.add('revealed');
+                
+                // Start typewriter animation after pop-out
+                setTimeout(() => {
+                    startTypewriterAnimation();
+                }, 800);
+            }, 200);
+        }
+        
+        // Reset the entire game
+        function resetGame() {
+            gameActive = false;
+            
+            // Reset scores
+            playerScore = 0;
+            aiScore = 0;
+            tieScore = 0;
+            
+            playerScoreElement.textContent = playerScore;
+            aiScoreElement.textContent = aiScore;
+            tieScoreElement.textContent = tieScore;
+            
+            // Reset board
+            board = ['', '', '', '', '', '', '', '', ''];
+            updateBoard();
+            
+            // Remove winning cell highlights
+            document.querySelectorAll('.cell').forEach(cell => {
+                cell.classList.remove('winning-cell');
+            });
+            
+            // Reset folder animation
+            pixelFolder.style.animation = '';
+            
+            // Reset letter content
+            populateLetterContent();
+            letterSignature.classList.remove('visible');
+            
+            // Reset buttons
+            startBtn.disabled = false;
+            resetBtn.disabled = false;
+            
+            // Show main container, hide others
+            mainContainer.style.display = 'block';
+            galleryPage.style.display = 'none';
+            letterSection.style.display = 'none';
+            folderPopup.classList.remove('active');
+            letterContainer.classList.remove('revealed');
+            
+            // Reset progress
+            progressFill.style.width = '0%';
+            progressPercent.textContent = '0%';
+            proceedBtn.style.display = 'none';
+            
+            // Scroll to top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        // Start the typewriter animation for the letter (SLOWER VERSION)
+        function startTypewriterAnimation() {
+            let currentParagraph = 0;
+            let currentChar = 0;
+            let typingSpeed = 10; // SLOWER: Increased from 10ms to 35ms per character
+            let paragraphDelay = 100; // SLOWER: Increased from 200ms to 400ms
+            
+            // Reset all paragraphs
+            document.querySelectorAll('.paragraph').forEach(p => {
+                p.textContent = '';
+                p.classList.remove('visible');
+            });
+            
+            function typeNextCharacter() {
+                if (currentParagraph >= confessionLetter.length) {
+                    // All paragraphs typed, show signature
+                    setTimeout(() => {
+                        letterSignature.classList.add('visible');
+                    }, 500);
+                    return;
+                }
+                
+                const paragraphElement = document.getElementById(`paragraph-${currentParagraph}`);
+                const paragraphData = confessionLetter[currentParagraph];
+                
+                if (paragraphData.text === "") {
+                    // Empty line, move to next paragraph
+                    paragraphElement.classList.add('visible');
+                    currentParagraph++;
+                    setTimeout(typeNextCharacter, paragraphDelay);
+                    return;
+                }
+                
+                if (currentChar < paragraphData.text.length) {
+                    // Type next character
+                    paragraphElement.textContent += paragraphData.text.charAt(currentChar);
+                    currentChar++;
+                    setTimeout(typeNextCharacter, typingSpeed);
+                } else {
+                    // Move to next paragraph
+                    paragraphElement.classList.add('visible');
+                    currentParagraph++;
+                    currentChar = 0;
+                    
+                    // Use increased delay from confessionLetter data
+                    setTimeout(typeNextCharacter, paragraphData.delay);
+                }
+            }
+            
+            // Start typing animation after a longer pause
+            setTimeout(typeNextCharacter, 800);
+        }
+        
+        // Create confetti animation for victory
+        function createConfetti() {
+            const colors = ['#ff2e63', '#4a4a6d', '#0f3460', '#e6e6e6', '#1a1a2e'];
+            const confettiCount = 120;
+            
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.width = Math.random() * 15 + 5 + 'px';
+                confetti.style.height = confetti.style.width;
+                
+                document.body.appendChild(confetti);
+                
+                // Animation
+                const animationDuration = Math.random() * 3 + 2; // Slower confetti
+                confetti.style.animation = `fall ${animationDuration}s linear forwards`;
+                
+                // Remove confetti after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, animationDuration * 1000);
+            }
+        }
+        
+        // Initialize the page
+        function init() {
+            populateLetterContent();
+            createBoard();
+            updateBoard();
+            
+            // Event listeners
+            startBtn.addEventListener('click', startGame);
+            resetBtn.addEventListener('click', resetBoard);
+            pixelFolder.addEventListener('click', openFolder);
+            proceedBtn.addEventListener('click', proceedToLetter);
+            replayBtn.addEventListener('click', resetGame);
+            
+            // Add pixelated effect to all images (if any)
+            document.querySelectorAll('img').forEach(img => {
+                img.style.imageRendering = 'pixelated';
+            });
+        }
+        
+        // Start everything when page loads
+        window.addEventListener('load', init);
+    </script>
+</body>
+</html>
